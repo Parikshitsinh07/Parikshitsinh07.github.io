@@ -231,10 +231,10 @@ describe('Portfolio End-to-End Frontend Flows', () => {
         </ByteWrapper>
       );
 
-      const nameInput = screen.getByLabelText(/Name/i);
-      const emailInput = screen.getByLabelText(/Email/i);
-      const subjectInput = screen.getByLabelText(/Subject/i);
-      const messageInput = screen.getByLabelText(/Message/i);
+      const nameInput = screen.getByLabelText(/^Name/i);
+      const emailInput = screen.getByRole('textbox', { name: /^Email/i });
+      const subjectInput = screen.getByLabelText(/^Subject/i);
+      const messageInput = screen.getByLabelText(/^Message/i);
 
       expect(screen.getByText('0 / 2000')).toBeInTheDocument();
 
@@ -290,10 +290,12 @@ describe('Portfolio End-to-End Frontend Flows', () => {
         </ByteWrapper>
       );
 
-      fireEvent.change(screen.getByLabelText(/Name/i), { target: { value: 'Alex Rivera' } });
-      fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'alex@company.com' } });
-      fireEvent.change(screen.getByLabelText(/Subject/i), { target: { value: 'Java Backend Role' } });
-      fireEvent.change(screen.getByLabelText(/Message/i), {
+      fireEvent.change(screen.getByLabelText(/^Name/i), { target: { value: 'Alex Rivera' } });
+      fireEvent.change(screen.getByRole('textbox', { name: /^Email/i }), {
+        target: { value: 'alex@company.com' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Subject/i), { target: { value: 'Java Backend Role' } });
+      fireEvent.change(screen.getByLabelText(/^Message/i), {
         target: { value: 'Interested in discussing your Spring Boot & SQL optimization work.' },
       });
 
@@ -382,7 +384,7 @@ describe('Portfolio End-to-End Frontend Flows', () => {
   });
 
   describe('4. Footer 5-Click BYTE Easter Egg & BYTE Assistant Panel', () => {
-    it('shows click counter 1-4, unlocks Easter egg on click 5, and triggers Playground java command', () => {
+    it('shows click counter 1-4, unlocks Easter egg on click 5, and triggers Playground java command', async () => {
       const onRunPlaygroundJava = vi.fn();
       vi.useFakeTimers();
 
@@ -405,13 +407,14 @@ describe('Portfolio End-to-End Frontend Flows', () => {
       fireEvent.click(screen.getByRole('button', { name: /Run 'java' in Playground/i }));
       expect(onRunPlaygroundJava).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole('button', { name: /Dismiss easter egg message/i }));
-      expect(screen.queryByText(/Achievement Unlocked/i)).not.toBeInTheDocument();
-
       vi.useRealTimers();
+      fireEvent.click(screen.getByRole('button', { name: /Dismiss easter egg message/i }));
+      await waitFor(() => {
+        expect(screen.queryByText(/Achievement Unlocked/i)).not.toBeInTheDocument();
+      });
     });
 
-    it('opens BYTE scripted assistant panel and retains focus inside dialog when selecting Q&A chips', async () => {
+    it('opens BYTE scripted assistant panel and retains focus inside dialog when selecting Q&A chips', () => {
       vi.useFakeTimers();
       render(
         <ByteWrapper>
@@ -428,6 +431,9 @@ describe('Portfolio End-to-End Frontend Flows', () => {
 
       const dialog = screen.getByRole('dialog', { name: /BYTE Portfolio Guide/i });
       expect(dialog).toBeInTheDocument();
+
+      // Let the initial open-dialog focus trap timer (20ms) settle first
+      vi.advanceTimersByTime(30);
 
       const chip = within(dialog).getByRole('button', { name: 'Who is Parikshit?' });
       chip.focus();
