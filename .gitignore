@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+server/data/*.db
+server/data/*.sqlite
+server/data/*.json
+.env
+.env.local
+.team/
+*.log
