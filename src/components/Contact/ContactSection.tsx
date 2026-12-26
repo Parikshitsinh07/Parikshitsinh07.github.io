@@ -148,7 +148,7 @@ export function ContactSection({ prefilledInquiry }: ContactSectionProps) {
           );
           setStaticFallbackMailto(`mailto:${PROFILE.email}?subject=${mailSubject}&body=${mailBody}`);
           setApiError(
-            `Static GitHub Pages mode: no backend API is attached to persist this form. Use "Open in Email App" below to send your drafted message directly to ${PROFILE.email}.`
+            `EmailJS is ready, but Service ID / Template ID / Public Key are not configured yet on this static GitHub Pages build. Use "Open in Email App" below to send your message directly to ${PROFILE.email}.`
           );
         } else if (err.status === 429 || err.code === 'RATE_LIMITED') {
           setApiError(

@@ -10,11 +10,20 @@ A dark-first, interactive developer portfolio for **Parikshitsinh Vaghela** (Jav
 - **Real Resume PDF**: Inline PDF preview modal and direct download (`public/resume/Parikshitsinh_Vaghela_Resume.pdf`).
 - **Functional Contact Form**: Client + Zod server validation, SQLite persistence (`server/data/portfolio.db`), sliding-window `429` rate limiting, optional SMTP delivery, and an honest prefilled `mailto:` fallback when hosted purely statically on GitHub Pages without a backend URL.
 
-## GitHub Pages Deployment
+## GitHub Pages Deployment & EmailJS Contact Form
 
-Pushes to `main` automatically run `typecheck`, `npm test`, `npm run build:client`, and deploy `dist/` to **GitHub Pages** via [deploy.yml](.github/workflows/deploy.yml).
+Pushes to `main` or `portfolio-init` automatically run `typecheck`, `npm test`, `npm run build:client`, and deploy `dist/` to **GitHub Pages** via [deploy.yml](.github/workflows/deploy.yml).
 
-If you deploy the Express backend separately (e.g., Cloud Run / Render / Railway), set repository variable `VITE_API_BASE_URL` or pass it during the build so the Contact Form and API Simulator connect to your live Express API.
+### Enable Serverless Contact Form Emails via EmailJS (No Backend Required)
+
+1. Create a free account at [EmailJS](https://www.emailjs.com/), connect your Gmail service, and create an email template using variables `{{from_name}}`, `{{from_email}}`, `{{reply_to}}`, `{{subject}}`, and `{{message}}`.
+2. In your GitHub repository go to **Settings → Secrets and variables → Actions → Variables** and add:
+   - `VITE_EMAILJS_SERVICE_ID`
+   - `VITE_EMAILJS_TEMPLATE_ID`
+   - `VITE_EMAILJS_PUBLIC_KEY`
+3. Re-run the **Deploy Portfolio to GitHub Pages** workflow (or push a commit). The contact form will send emails directly from the browser via EmailJS with zero backend required.
+
+If you deploy the Express backend separately (e.g., Cloud Run / Render / Railway), set `VITE_API_BASE_URL` instead.
 
 ## Local Full-Stack Setup (Optional)
 

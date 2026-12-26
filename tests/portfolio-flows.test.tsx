@@ -10,6 +10,7 @@ import { PlaygroundSection } from '../src/components/Playground/PlaygroundSectio
 import { CaseStudyDrawer } from '../src/components/Projects/CaseStudyDrawer';
 import { PROJECTS } from '../src/data/projects';
 import { ByteProvider, useByteController } from '../src/hooks/useByteMascot';
+import { isEmailJsConfigured, sendViaEmailJs } from '../src/lib/emailjs';
 
 function installDomMocks() {
   Object.defineProperty(window, 'matchMedia', {
@@ -443,6 +444,55 @@ describe('Portfolio End-to-End Frontend Flows', () => {
       vi.advanceTimersByTime(50);
       expect(document.activeElement).toBe(chip);
       vi.useRealTimers();
+    });
+  });
+
+  describe('5. EmailJS Serverless Contact Client', () => {
+    it('detects missing config and sends directly via EmailJS REST API when configured', async () => {
+      expect(isEmailJsConfigured({ serviceId: '', templateId: 't1', publicKey: 'p1' })).toBe(false);
+      expect(isEmailJsConfigured({ serviceId: 'svc_1', templateId: 'tpl_1', publicKey: 'pub_1' })).toBe(
+        true
+      );
+
+      const fetchMock = vi.fn().mockResolvedValueOnce(new Response('OK', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const res = await sendViaEmailJs(
+        {
+          name: 'Alex Rivera',
+          email: 'alex@company.com',
+          subject: 'Backend Role',
+          message: 'Loved your Spring Boot SQL query optimization writeup.',
+        },
+        { serviceId: 'svc_1', templateId: 'tpl_1', publicKey: 'pub_1' }
+      );
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('https://api.emailjs.com/api/v1.0/email/send');
+      expect(res.data.emailSent).toBe(true);
+      expect(res.data.referenceId).toMatch(/^EJS-/);
+    });
+
+    it('surfaces EmailJS API error cleanly without faking success', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(new Response('Invalid template ID', { status: 400 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(
+        sendViaEmailJs(
+          {
+            name: 'Alex Rivera',
+            email: 'alex@company.com',
+            subject: 'Backend Role',
+            message: 'Loved your Spring Boot SQL query optimization writeup.',
+          },
+          { serviceId: 'svc_1', templateId: 'bad_tpl', publicKey: 'pub_1' }
+        )
+      ).rejects.toMatchObject({
+        status: 400,
+        code: 'EMAILJS_ERROR',
+      });
     });
   });
 });

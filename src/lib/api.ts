@@ -1,3 +1,5 @@
+import { isEmailJsConfigured, sendViaEmailJs } from './emailjs';
+
 export interface ApiErrorEnvelope {
   error: {
     code:
@@ -218,9 +220,13 @@ export const apiClient = {
       body: JSON.stringify(body),
     }),
 
-  submitContact: (payload: ContactRequest) =>
-    requestJson<ContactResponse>('/api/contact', {
+  submitContact: (payload: ContactRequest) => {
+    if (isEmailJsConfigured()) {
+      return sendViaEmailJs(payload);
+    }
+    return requestJson<ContactResponse>('/api/contact', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
+    });
+  },
 };
