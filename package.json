@@ -12,8 +12,9 @@
     "build:server": "tsc -p tsconfig.server.json",
     "start": "NODE_ENV=production node dist-server/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run --exclude tests/node-verification.test.mjs",
+    "test:node": "node --test --experimental-strip-types tests/node-verification.test.mjs",
+    "test:watch": "vitest --exclude tests/node-verification.test.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
